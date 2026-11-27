@@ -20,12 +20,20 @@
       <div class="badge-meta-val">
         {{ $issuers := .Params.issuers }}
         {{ if $issuers }}
-          {{ range $i, $cid := $issuers }}{{ if $i }}, {{ end }}{{ with index site.Data.clients $cid }}<a href="{{ printf "/clients/#%s" .id | relURL }}">{{ .name }}</a>{{ else }}<code>{{ $cid }}</code>{{ end }}{{ end }}
+          {{ range $i, $cid := $issuers }}{{ if $i }}, {{ end }}{{ with index site.Data.clients $cid }}<a href="{{ printf "/clients/#%s" .id | relURL }}">{{ .name }}</a>{{ if .public }} <span class="badge-reported">reported by the game</span>{{ end }}{{ else }}<code>{{ $cid }}</code>{{ end }}{{ end }}
         {{ else }}
           Any registered client may award this badge.
         {{ end }}
       </div>
     </div>
+    {{ $public := slice }}
+    {{ range .Params.issuers }}{{ with index site.Data.clients . }}{{ if .public }}{{ $public = $public | append .name }}{{ end }}{{ end }}{{ end }}
+    {{ with $public }}
+    <div class="badge-meta-row">
+      <div class="badge-meta-key">Trust</div>
+      <div class="badge-meta-val">Reported by {{ delimit . ", " }}: a browser game, which sends the award from the player's own page without a key. Badge Collector checks the page's origin, not the play, so anyone could report this badge for an email hash. It shows that the game said so, not that a server certified it.</div>
+    </div>
+    {{ end }}
     {{ with .Params.tags }}
     <div class="badge-meta-row">
       <div class="badge-meta-key">Tags</div>

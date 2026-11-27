@@ -30,7 +30,7 @@ Three ways to write a badge:
 | **Award** a badge manually | open the `Award a Badge` issue (collaborator) | workflow appends to `users/manual.csv`, commits |
 | **Register** a client | open the `Register a Client` issue (collaborator) | workflow mints a `bk_*` key, emails it, commits the YAML hash |
 
-Plus a programmatic path: integrators with a `bk_*` call the relay Worker, which fires the same `repository_dispatch` event the issue workflow uses.
+Plus a programmatic path: integrators with a `bk_*` call the relay Worker, which fires the same `repository_dispatch` event the issue workflow uses. Browser games, which cannot keep a key, award as [public game clients](#public-game-clients).
 
 ## Pin your first badge
 
@@ -85,6 +85,39 @@ The recipient page renders from `users/manual.csv` at build time; the recipient 
 
 The relay Worker is the trust boundary — integrators only ever see a `bk_*` key, never a GitHub token.
 
+## Public game clients
+
+A browser game ships all its code to the player, so it cannot keep a `bk_*` key. It can still pin badges, as a **public game client**: `data/clients/{id}.yaml` with `public: true`, `api_key_hash: null` and the web `origins` the game runs on.
+
+```yaml
+id: opendorf
+name: "OpenDorf"
+public: true
+api_key_hash: null
+hash_scheme: email-sha256
+origins:
+  - "https://ingmmo.com"                   # exact origin
+  - "https://*.itch.zone"                  # any subdomain (itch.io's HTML5 iframes)
+  - "https://*.builds.wavedashcdn.com"     # Wavedash builds
+revoked: false
+```
+
+The game calls the relay with no `Authorization` header:
+
+```http
+POST /award
+Origin: https://ingmmo.com
+Content-Type: application/json
+
+{ "client_id": "opendorf", "badge_id": "opendorf-renowned", "email_hash": "…64 hex…", "evidence": "https://ingmmo.com/opendorf/" }
+```
+
+The relay takes it only when the client is public and not revoked, the `Origin` matches one of its `origins`, the badge's `issuers` names the client explicitly (an empty list is not enough), the body has an `email_hash` and no raw email, and the request is within the rate limits (20 a minute per IP, 60 a minute per client). The award workflow checks `issuers` again and records the award as `client:opendorf (game)`; the wall and the badge page show it as **reported by OpenDorf**.
+
+**Trust model.** Anyone can send what a browser game sends: an origin check stops other web pages, not a script. So anyone could pin a game's badge to any email hash. A game's badges certify that the game (or someone imitating it) said so, which is less than a keyed award from an app's server or a maintainer's manual award. That is why public clients only award badges that name them, why their awards are labelled, and why they are rate-limited: every award is a GitHub Actions run.
+
+Games built with [openachievements](https://github.com/sirmmo/openachievements) get this as a platform: the player opts in from the achievements list with an email (hashed in the browser), and `openachievements badgecollector achievements.json --origin … -o .` writes the client's YAML and each badge's markdown and SVG for a pull request here. Public clients are added by pull request, not by the Register a Client issue: there is no key to mail.
+
 ## Repo layout
 
 ```
@@ -93,7 +126,7 @@ content/m/{email_hash}.md              recipient stub (manual awards)
 data/clients/{client_id}.yaml          registered apps
 users/manual.csv                       manual awards (append-only, RFC 4180)
 users/{client_id}/{user_hash}.json     API awards (per-user JSON)
-worker/                                Cloudflare relay
+worker/                                Cloudflare relay (tests: cd worker && npm test)
 sdk/js/                                JS client (npm: badgecollector)
 sdk/python/badgecollector/             Python client (PyPI: badgecollector)
 layouts/, static/, hugo.yaml           Hugo site

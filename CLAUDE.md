@@ -90,7 +90,8 @@ Rules:
 - Revocation = set `revoked: true` and commit. Faster than removing the file.
 - `hash_scheme: hmac` (default): user_id → `HMAC-SHA256(USER_ID_HMAC_SECRET, client_id || 0x00 || nfc(user_id))`. Used by all API clients.
 - `hash_scheme: email-sha256`: user_id → `sha256(lowercase(nfc(user_id)))`. Used by the reserved `manual` client for issue-driven awards.
-- `api_key_hash: null` means no API access (used by `manual`).
+- `api_key_hash: null` means no API access (used by `manual`), except for a public game client (below).
+- `public: true` marks a **public game client**: `api_key_hash: null`, and `origins: [...]` lists the web origins it may award from. An origin is exact (`https://ingmmo.com`, scheme and port included) or a wildcard for any subdomain (`https://*.itch.zone` matches `https://html-classic.itch.zone`, not `https://itch.zone`). Public clients use `hash_scheme: email-sha256`.
 
 ### Manual awards — `users/manual.csv`
 
@@ -376,16 +377,40 @@ Bump the version in the SDK's manifest, commit, tag with the same version, push 
 
 A Cloudflare Worker that turns per-integrator `bk_*` keys into a single GitHub auth surface so integrators never see a GitHub token.
 
-- Endpoint: `POST /award` with `Authorization: Bearer bk_*`. Body: `{ badge_id, email|email_hash, expires_at?, evidence? }`.
+- Endpoint: `POST /award` with `Authorization: Bearer bk_*`. Body: `{ badge_id, email|email_hash, expires_at?, evidence? }`. Without an `Authorization` header, the request is a public game client's (see "Public game clients").
 - Lookup: SHA-256 of the bearer token is matched against `api_key_hash` in `data/clients/*.yaml`. The client list is fetched via GitHub contents API and cached in module scope for `CLIENT_CACHE_TTL_MS` (default 60s).
 - On match: fires the same `repository_dispatch` (`event_type: badge-award`) the SDK direct path uses, with `client_id` set from the matched YAML.
 - Auth to GitHub: `GH_BOT_PAT` Worker secret (fine-grained PAT scoped to this repo, Actions: write + Contents: read).
-- CORS: `*` on the `/award` endpoint so browser apps can call it directly.
+- CORS: `*` on the `/award` endpoint so browser apps can call it directly, and `Cross-Origin-Resource-Policy: cross-origin` on every response (Wavedash's cross-origin isolation needs it).
 - `GET /healthz` reports cache age and cached client count.
 
 Deploy: `.github/workflows/deploy-worker.yml` runs `wrangler deploy` on pushes that touch `worker/**`. Requires repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The `GH_BOT_PAT` secret is set on the Worker side via `wrangler secret put GH_BOT_PAT` (not stored in GitHub).
 
 Until DNS is added for `api.badgecollector.org`, the service is reachable at `https://badgecollector-worker.<account>.workers.dev`.
+
+### Public game clients
+
+A browser game cannot keep a `bk_*` key (its code ships to the player), so it registers as a public game client (`public: true`, `api_key_hash: null`, `origins`). The relay accepts `POST /award` **without** an `Authorization` header when all of these hold:
+
+1. the body's `client_id` names a public client in `data/clients/` that is not `revoked` (else 401);
+2. the request's `Origin` header matches one of its `origins` (else 403);
+3. the body carries `email_hash` (64 hex) and no `email` (else 400); `evidence`, if any, is an http(s) URL of at most 300 characters without commas; `expires_at` is ignored;
+4. the badge exists (else 404) and its `issuers` lists the client by name (else 403). An empty or absent `issuers` is **not** enough for a public client. The relay reads the badge's frontmatter through the GitHub contents API (`BADGE_CACHE_TTL_MS`, default 60 s, cached per isolate; authenticated with `GH_BOT_PAT` when set);
+5. it is within the rate limits (else 429): 20 awards a minute per IP (`CF-Connecting-IP`), checked first, and 60 a minute per client, checked once the request is valid. These are Cloudflare Workers Rate Limiting bindings (`RL_PUBLIC_IP`, `RL_PUBLIC_CLIENT` in `wrangler.toml`; approximate, per Cloudflare location); without them (local runs) the Worker falls back to a per-isolate in-memory counter with the same numbers, which is best effort only.
+
+The dispatch's `client_payload` is `{ client_id, badge_id, email_hash, evidence?, public_client: true }`. `dispatch-award.mjs` does not trust that flag: it reads `data/clients/{client_id}.yaml` in the checkout, refuses a revoked public client, records the award with `issued_by = client:{id} (game)`, and `apply-award.mjs` refuses it unless the badge's `issuers` names the client (defence in depth). The recipient wall shows such awards as "reported by {client name}", with a note on what that certifies; the badge page marks public issuers "reported by the game" and adds a Trust row.
+
+**Trust model.** A public client's awards prove less than a keyed client's. The origin check keeps other web pages from awarding as the game, but anything that is not a browser can send any `Origin`, and every player of the game holds everything the game holds. So anyone can pin a public client's badges to any email hash. What protects the catalog: only badges that name the client can be awarded this way, the awards are labelled self-reported, and the rate limits bound the cost (each award is one GitHub Actions run, a duplicate included). Revoking a public client (`revoked: true`) stops it within the cache TTL.
+
+Adding one: a pull request with the client YAML and its badges (`content/badges/*.md`, `static/img/badges/*.svg`, each with `issuers: [client]`). [openachievements](https://github.com/sirmmo/openachievements) generates all three (`openachievements badgecollector achievements.json --name … --origin … -o .`). The Register a Client issue form mints keys; a public client has none, so it does not go through it.
+
+Origins of the hosts games run on: itch.io serves HTML5 games in an iframe from `https://html-classic.itch.zone`; Wavedash serves builds from a subdomain of `builds.wavedashcdn.com` and runs them cross-origin isolated, which is why every relay response carries `Cross-Origin-Resource-Policy: cross-origin` beside `Access-Control-Allow-Origin: *`.
+
+### Issuers in the award workflow
+
+`apply-award.mjs` checks the badge's `issuers` against the issuer of each award: `manual` for the issue form and for a dispatch with no `client_id`, the `client_id` for a dispatch that names one. An empty or absent list lets any of them award the badge, except a public game client, which must be named. (Before public clients, every award was checked against `manual`, so a keyed client's dispatch for a badge restricted to that client was refused by the workflow.)
+
+Tests: `cd worker && npm test` (the relay, GitHub stubbed) and `node --test .github/scripts/test/*.test.mjs` (the workflow's rules); `.github/workflows/test.yml` runs both.
 
 ### Reserved `manual` client
 
@@ -428,7 +453,7 @@ If a client's volume outgrows this, the Worker can buffer awards per-user in a D
 ## Open questions deferred to implementation
 
 - Which email provider (Resend vs Postmark vs SES)?
-- Rate limiting — Cloudflare's built-in vs Durable Object counter?
+- Rate limiting for keyed clients (public game clients use Cloudflare's rate limiting bindings, see above).
 - Public domain names for the API and the catalog.
 - Badge image hosting: in-repo `static/img/badges/` vs external URLs.
 

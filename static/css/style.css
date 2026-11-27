@@ -676,6 +676,26 @@ main {
   border: 1px solid currentColor;
   border-radius: var(--r-1);
 }
+.wall-card-strip dd.wall-card-reported { color: var(--gold); text-align: right; }
+.wall-note {
+  margin: var(--sp-4) 0 0;
+  color: var(--fg-mute);
+  font-family: var(--ff-mono);
+  font-size: var(--t-mono-xs);
+  line-height: 1.6;
+}
+.wall-note em { font-style: normal; color: var(--gold); }
+.badge-reported {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: var(--r-1);
+  color: var(--gold);
+  font-family: var(--ff-mono);
+  font-size: var(--t-mono-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
 .is-expired .wall-card-state { color: var(--gold); }
 .is-revoked .wall-card-state { color: var(--coral); }
 

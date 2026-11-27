@@ -60,6 +60,8 @@ function parseBadgeFrontmatter(md) {
  *   expires_at?: string|null,
  *   evidence?: string|null,
  *   issued_by: string,
+ *   issuer?: string,          // the client checked against the badge's issuers ("manual" if unset)
+ *   public_client?: boolean,  // a public game client: the badge must name it in issuers
  * }} input
  * @returns {Promise<{ok: true, duplicate: boolean, ...} | {ok: false, errors: string[]}>}
  */
@@ -88,12 +90,22 @@ export async function applyAward(input) {
   const badgeFm = parseBadgeFrontmatter(badgeMd);
   const repeatable = badgeFm.repeatable === "true";
 
+  // The issuers allowlist: an empty or absent list lets any registered
+  // client (and the manual path) award the badge; otherwise the issuer must
+  // be listed. A public game client must always be listed by name: an empty
+  // list is not enough, since anyone can send its awards.
+  const issuer = input.issuer || "manual";
   const issuersMatch = badgeMd.match(/^issuers:\s*\[(.*?)\]/m);
-  if (issuersMatch) {
-    const list = issuersMatch[1].split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
-    if (list.length > 0 && !list.includes("manual")) {
-      return { ok: false, errors: [`Badge "${badge_id}" does not allow manual issuance (issuers: [${list.join(", ")}])`] };
+  const list = issuersMatch
+    ? issuersMatch[1].split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean)
+    : [];
+  if (input.public_client) {
+    if (!list.includes(issuer)) {
+      return { ok: false, errors: [`Badge "${badge_id}" does not name the public client "${issuer}" in its issuers (issuers: [${list.join(", ")}])`] };
     }
+  } else if (list.length > 0 && !list.includes(issuer)) {
+    const who = issuer === "manual" ? "manual issuance" : `client "${issuer}"`;
+    return { ok: false, errors: [`Badge "${badge_id}" does not allow ${who} (issuers: [${list.join(", ")}])`] };
   }
 
   const csvPath = join(repoRoot, "users/manual.csv");

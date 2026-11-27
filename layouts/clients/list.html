@@ -3,7 +3,7 @@
   <div>
     <div class="page-eyebrow">Issuers</div>
     <h1 class="page-title">Who pins&nbsp;them.</h1>
-    <p class="page-lede">Apps registered to award badges. Each has a hashed API key in <code style="font-family:var(--ff-mono); color:var(--citron)">data/clients/*.yaml</code>; revocation is one commit away.</p>
+    <p class="page-lede">Apps registered to award badges. Each has a hashed API key in <code style="font-family:var(--ff-mono); color:var(--citron)">data/clients/*.yaml</code>, or is a public game client that awards only from its own web origins, its awards marked as reported by the game; revocation is one commit away.</p>
   </div>
   <div class="page-counter">
     <strong>{{ printf "%02d" (len site.Data.clients) }}</strong>
@@ -28,6 +28,14 @@
       {{ with $client.created_at }}
       <dt>Registered</dt>
       <dd>{{ . }}</dd>
+      {{ end }}
+      {{ if $client.public }}
+      <dt>Kind</dt>
+      <dd>public game client: its awards are reported by the game</dd>
+      {{ with $client.origins }}
+      <dt>Origins</dt>
+      <dd>{{ delimit . ", " }}</dd>
+      {{ end }}
       {{ end }}
       <dt>Status</dt>
       <dd{{ if $client.revoked }} class="revoked"{{ end }}>{{ if $client.revoked }}revoked{{ else }}active{{ end }}</dd>

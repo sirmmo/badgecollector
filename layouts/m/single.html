@@ -69,7 +69,14 @@
           {{ end }}
           <div class="wall-card-row">
             <dt>By</dt>
-            <dd>{{ .issued_by }}</dd>
+            {{ if strings.HasSuffix .issued_by " (game)" }}
+              {{/* A public game client: reported by the game from the player's browser. */}}
+              {{ $cid := strings.TrimSuffix " (game)" (strings.TrimPrefix "client:" .issued_by) }}
+              {{ $name := $cid }}{{ with index site.Data.clients $cid }}{{ $name = .name }}{{ end }}
+              <dd class="wall-card-reported" title="Self-reported: the game sent this award from the player's browser, without a key">reported by {{ $name }}</dd>
+            {{ else }}
+              <dd>{{ .issued_by }}</dd>
+            {{ end }}
           </div>
           {{ if $revoked }}
           <div class="wall-card-row">
@@ -87,6 +94,11 @@
     </article>
   {{ end }}
 </div>
+{{ $reported := false }}
+{{ range $rows }}{{ if strings.HasSuffix .issued_by " (game)" }}{{ $reported = true }}{{ end }}{{ end }}
+{{ if $reported }}
+<p class="wall-note">Badges <em>reported by</em> a game were sent by the game itself, from the player's browser. Badge Collector checks where they came from, not who played: they certify less than a badge awarded by a registered app or a maintainer.</p>
+{{ end }}
 {{ else }}
 <p class="empty">No awards on file for this hash yet.</p>
 {{ end }}

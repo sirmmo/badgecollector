@@ -14,6 +14,26 @@ compatibility_date = "2026-05-07"
 GH_REPO = "sirmmo/badgecollector"
 DISPATCH_EVENT_TYPE = "badge-award"
 CLIENT_CACHE_TTL_MS = "60000"
+BADGE_CACHE_TTL_MS = "60000"
 
 [observability]
 enabled = true
+
+# Rate limits for public game clients (keyless POST /award from a browser
+# game; each award becomes a GitHub Actions run). Workers Rate Limiting:
+# counts are per Cloudflare location and approximate; period is 10 or 60 s.
+# The pinned wrangler 3 takes these as unsafe bindings; with wrangler
+# >= 4.36 they can move to [[ratelimits]] (same name, namespace_id, simple).
+# Without the bindings (local tests) the Worker falls back to a per-isolate
+# in-memory limit with the same numbers.
+[[unsafe.bindings]]
+name = "RL_PUBLIC_IP"
+type = "ratelimit"
+namespace_id = "4201"
+simple = { limit = 20, period = 60 }
+
+[[unsafe.bindings]]
+name = "RL_PUBLIC_CLIENT"
+type = "ratelimit"
+namespace_id = "4202"
+simple = { limit = 60, period = 60 }

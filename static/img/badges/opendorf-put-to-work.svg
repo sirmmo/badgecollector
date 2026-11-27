@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Put to Work</title>
+  <defs>
+    <clipPath id="clip-put-to-work"><path d="M22 14 L106 14 L106 62 Q106 98 64 118 Q22 98 22 62 Z"/></clipPath>
+  </defs>
+  <path d="M22 14 L106 14 L106 62 Q106 98 64 118 Q22 98 22 62 Z" fill="#63d161"/>
+  <g clip-path="url(#clip-put-to-work)">
+    <path d="M22 14 L106 14 L106 28 L22 28 Z" fill="#144e13" opacity=".22"/>
+    <path d="M0 92 L64 106 L128 92 L128 128 L0 128 Z" fill="#144e13" opacity=".18"/>
+    <circle cx="64" cy="60" r="27" fill="#e5fae5" stroke="#144e13" stroke-width="2.5"/>
+    <circle cx="64" cy="60" r="21" fill="none" stroke="#144e13" stroke-width="1.2" stroke-dasharray="2 3" opacity=".6"/>
+    <text x="64" y="71" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="32" fill="#144e13">P</text>
+    <circle cx="64" cy="98" r="3.5" fill="#e5fae5" stroke="#144e13" stroke-width="1.5"/>
+  </g>
+  <path d="M22 14 L106 14 L106 62 Q106 98 64 118 Q22 98 22 62 Z" fill="none" stroke="#144e13" stroke-width="3"/>
+</svg>
