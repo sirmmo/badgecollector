@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128">
+<title>Passed by the Censor</title>
+<defs>
+  <clipPath id="columninches-passed-by-the-censor-disc"><circle cx="128" cy="128" r="126"/></clipPath>
+  <pattern id="columninches-passed-by-the-censor-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="6" height="6" fill="#f1ead9"/><line x1="0" y1="0" x2="0" y2="6" stroke="#1c1a17" stroke-width="2.6"/>
+  </pattern>
+  <radialGradient id="columninches-passed-by-the-censor-vignette" cx="50%" cy="45%" r="70%">
+    <stop offset="60%" stop-color="#f1ead9" stop-opacity="0"/><stop offset="100%" stop-color="#b9a780" stop-opacity=".55"/>
+  </radialGradient>
+  <filter id="columninches-passed-by-the-censor-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+    <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.12  0 0 0 0.22 0"/>
+  </filter>
+  <filter id="columninches-passed-by-the-censor-ink" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="20" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="25" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -9 0 0 0 6.6" result="holes"/>
+    <feComposite in="rough" in2="holes" operator="in"/>
+  </filter>
+</defs>
+<g clip-path="url(#columninches-passed-by-the-censor-disc)">
+  <rect width="256" height="256" fill="#f1ead9"/>
+  <rect width="256" height="256" filter="url(#columninches-passed-by-the-censor-grain)"/>
+  <rect width="256" height="256" fill="url(#columninches-passed-by-the-censor-vignette)"/>
+</g>
+<g filter="url(#columninches-passed-by-the-censor-ink)" transform="rotate(-2 128 128)">
+  <circle cx="128" cy="128" r="113" fill="none" stroke="#2f5d43" stroke-width="9"/>
+  <circle cx="128" cy="128" r="101" fill="none" stroke="#2f5d43" stroke-width="2.5"/>
+  <rect x="74" y="58" width="108" height="138" fill="#f1ead9" stroke="#1c1a17" stroke-width="6" stroke-linejoin="round"/>
+      <line x1="86" y1="74" x2="170" y2="74" fill="none" stroke="#1c1a17" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="86" y1="84" x2="136.4" y2="84" fill="none" stroke="#1c1a17" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="86" y="96" width="70" height="10" fill="#1c1a17"/>
+      <line x1="86" y1="118" x2="136.4" y2="118" fill="none" stroke="#1c1a17" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="100" y="128" width="70" height="10" fill="#1c1a17"/>
+      <line x1="86" y1="150" x2="136.4" y2="150" fill="none" stroke="#1c1a17" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="86" y="160" width="52" height="10" fill="#1c1a17"/>
+      <line x1="86" y1="182" x2="136.4" y2="182" fill="none" stroke="#1c1a17" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="rotate(-16 128 128)">
+        <rect x="64" y="106" width="128" height="40" rx="4" fill="#f1ead9" fill-opacity=".8" stroke="#b0281f" stroke-width="6"/>
+        <text x="128" y="137" text-anchor="middle" font-family="'Courier Prime', 'Courier New', monospace" font-weight="700" font-size="30" letter-spacing="1" fill="#b0281f">PASSED</text>
+      </g>
+</g>
+</svg>

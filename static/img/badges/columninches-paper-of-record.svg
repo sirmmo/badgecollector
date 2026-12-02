@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="128" height="128">
+<title>Paper of Record</title>
+<defs>
+  <clipPath id="columninches-paper-of-record-disc"><circle cx="128" cy="128" r="126"/></clipPath>
+  <pattern id="columninches-paper-of-record-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="6" height="6" fill="#f1ead9"/><line x1="0" y1="0" x2="0" y2="6" stroke="#1c1a17" stroke-width="2.6"/>
+  </pattern>
+  <radialGradient id="columninches-paper-of-record-vignette" cx="50%" cy="45%" r="70%">
+    <stop offset="60%" stop-color="#f1ead9" stop-opacity="0"/><stop offset="100%" stop-color="#b9a780" stop-opacity=".55"/>
+  </radialGradient>
+  <filter id="columninches-paper-of-record-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+    <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.12  0 0 0 0.22 0"/>
+  </filter>
+  <filter id="columninches-paper-of-record-ink" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="15" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="20" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -9 0 0 0 6.6" result="holes"/>
+    <feComposite in="rough" in2="holes" operator="in"/>
+  </filter>
+</defs>
+<g clip-path="url(#columninches-paper-of-record-disc)">
+  <rect width="256" height="256" fill="#f1ead9"/>
+  <rect width="256" height="256" filter="url(#columninches-paper-of-record-grain)"/>
+  <rect width="256" height="256" fill="url(#columninches-paper-of-record-vignette)"/>
+</g>
+<g filter="url(#columninches-paper-of-record-ink)" transform="rotate(2 128 128)">
+  <circle cx="128" cy="128" r="113" fill="none" stroke="#2f5d43" stroke-width="9"/>
+  <circle cx="128" cy="128" r="101" fill="none" stroke="#2f5d43" stroke-width="2.5"/>
+  <path d="M112 186 A64 64 0 0 1 70 96" fill="none" stroke="#1c1a17" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M144 186 A64 64 0 0 0 186 96" fill="none" stroke="#1c1a17" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="114.5" cy="178.3" rx="10" ry="4.5" transform="rotate(159.0 114.5 178.3)" fill="#1c1a17"/><ellipse cx="110.6" cy="193.9" rx="10" ry="4.5" transform="rotate(229.0 110.6 193.9)" fill="#1c1a17"/><ellipse cx="99.2" cy="172.0" rx="10" ry="4.5" transform="rotate(176.0 99.2 172.0)" fill="#1c1a17"/><ellipse cx="90.9" cy="185.7" rx="10" ry="4.5" transform="rotate(246.0 90.9 185.7)" fill="#1c1a17"/><ellipse cx="86.4" cy="161.5" rx="10" ry="4.5" transform="rotate(193.0 86.4 161.5)" fill="#1c1a17"/><ellipse cx="74.5" cy="172.2" rx="10" ry="4.5" transform="rotate(263.0 74.5 172.2)" fill="#1c1a17"/><ellipse cx="77.2" cy="147.7" rx="10" ry="4.5" transform="rotate(210.0 77.2 147.7)" fill="#1c1a17"/><ellipse cx="62.7" cy="154.4" rx="10" ry="4.5" transform="rotate(280.0 62.7 154.4)" fill="#1c1a17"/><ellipse cx="72.5" cy="131.8" rx="10" ry="4.5" transform="rotate(227.0 72.5 131.8)" fill="#1c1a17"/><ellipse cx="56.7" cy="134.0" rx="10" ry="4.5" transform="rotate(297.0 56.7 134.0)" fill="#1c1a17"/><ellipse cx="72.7" cy="115.2" rx="10" ry="4.5" transform="rotate(244.0 72.7 115.2)" fill="#1c1a17"/><ellipse cx="56.9" cy="112.7" rx="10" ry="4.5" transform="rotate(314.0 56.9 112.7)" fill="#1c1a17"/><ellipse cx="77.7" cy="99.5" rx="10" ry="4.5" transform="rotate(261.0 77.7 99.5)" fill="#1c1a17"/><ellipse cx="63.3" cy="92.4" rx="10" ry="4.5" transform="rotate(331.0 63.3 92.4)" fill="#1c1a17"/>
+      <ellipse cx="141.5" cy="178.3" rx="10" ry="4.5" transform="rotate(-49.0 141.5 178.3)" fill="#1c1a17"/><ellipse cx="145.4" cy="193.9" rx="10" ry="4.5" transform="rotate(21.0 145.4 193.9)" fill="#1c1a17"/><ellipse cx="156.8" cy="172.0" rx="10" ry="4.5" transform="rotate(-66.0 156.8 172.0)" fill="#1c1a17"/><ellipse cx="165.1" cy="185.7" rx="10" ry="4.5" transform="rotate(4.0 165.1 185.7)" fill="#1c1a17"/><ellipse cx="169.6" cy="161.5" rx="10" ry="4.5" transform="rotate(-83.0 169.6 161.5)" fill="#1c1a17"/><ellipse cx="181.5" cy="172.2" rx="10" ry="4.5" transform="rotate(-13.0 181.5 172.2)" fill="#1c1a17"/><ellipse cx="178.8" cy="147.7" rx="10" ry="4.5" transform="rotate(-100.0 178.8 147.7)" fill="#1c1a17"/><ellipse cx="193.3" cy="154.4" rx="10" ry="4.5" transform="rotate(-30.0 193.3 154.4)" fill="#1c1a17"/><ellipse cx="183.5" cy="131.8" rx="10" ry="4.5" transform="rotate(-117.0 183.5 131.8)" fill="#1c1a17"/><ellipse cx="199.3" cy="134.0" rx="10" ry="4.5" transform="rotate(-47.0 199.3 134.0)" fill="#1c1a17"/><ellipse cx="183.3" cy="115.2" rx="10" ry="4.5" transform="rotate(-134.0 183.3 115.2)" fill="#1c1a17"/><ellipse cx="199.1" cy="112.7" rx="10" ry="4.5" transform="rotate(-64.0 199.1 112.7)" fill="#1c1a17"/><ellipse cx="178.3" cy="99.5" rx="10" ry="4.5" transform="rotate(-151.0 178.3 99.5)" fill="#1c1a17"/><ellipse cx="192.7" cy="92.4" rx="10" ry="4.5" transform="rotate(-81.0 192.7 92.4)" fill="#1c1a17"/>
+      <path d="M128 60 L156 104 L150 150 L128 174 L106 150 L100 104 Z" fill="#1c1a17"/>
+      <path d="M128 120 L128 172" fill="none" stroke="#f1ead9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="128" cy="118" r="8" fill="#f1ead9"/>
+      <path d="M110 102 Q128 92 146 102" fill="none" stroke="#f1ead9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M128 174 L128 188" fill="none" stroke="#1c1a17" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

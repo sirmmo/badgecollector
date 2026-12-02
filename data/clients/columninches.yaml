@@ -1,0 +1,18 @@
+id: columninches
+name: "Column Inches"
+homepage: "https://ingmmo.com/columninches/"
+owner_contact: "set on registration, not stored"
+# A public game client: a browser game, which cannot keep a key. It awards without one, from
+# the origins below only, and only badges whose issuers name it; its awards show as reported
+# by the game.
+public: true
+api_key_hash: null
+hash_scheme: email-sha256
+origins:
+  - "https://ingmmo.com"
+  - "https://*.itch.zone"
+  - "https://html-classic.itch.zone"
+  - "https://*.builds.wavedashcdn.com"
+created_at: 2026-12-02
+revoked: false
+schema: 1
